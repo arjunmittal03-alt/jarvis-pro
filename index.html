@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>JARVIS PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+background:black;
+color:#00f0ff;
+font-family:Arial;
+text-align:center;
+margin:0;
+}
+h1{margin-top:20px;}
+
+#chat{
+height:300px;
+overflow:auto;
+border:1px solid #00f0ff33;
+margin:20px;
+padding:10px;
+border-radius:10px;
+}
+
+input,button{
+padding:10px;
+margin:5px;
+border-radius:8px;
+border:none;
+}
+
+button{
+background:#00f0ff;
+font-weight:bold;
+}
+img{max-width:100%;margin-top:10px;border-radius:10px;}
+</style>
+</head>
+
+<body>
+
+<h1>🤖 JARVIS PRO</h1>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="Ask anything...">
+<br>
+
+<button onclick="askAI()">Ask AI</button>
+<button onclick="genImage()">Generate Image</button>
+
+<script>
+const API_KEY = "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";
+
+function add(text){
+const chat=document.getElementById("chat");
+chat.innerHTML += "<p>"+text+"</p>";
+chat.scrollTop=chat.scrollHeight;
+}
+
+// CHAT AI
+async function askAI(){
+let input=document.getElementById("msg").value;
+if(!input) return;
+
+add("🧑 You: "+input);
+
+let res=await fetch("https://openrouter.ai/api/v1/chat/completions",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+API_KEY
+},
+body:JSON.stringify({
+model:"mistralai/mixtral-8x7b-instruct",
+messages:[{role:"user",content:input}]
+})
+});
+
+let data=await res.json();
+let reply=data.choices[0].message.content;
+add("🤖 Jarvis: "+reply);
+}
+
+// FREE IMAGE GENERATOR
+async function genImage(){
+let prompt=document.getElementById("msg").value;
+if(!prompt) return;
+
+add("🎨 Generating image: "+prompt);
+
+let imgURL="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt);
+
+add(`<img src="${imgURL}">`);
+}
+</script>
+
+</body>
+</html>
